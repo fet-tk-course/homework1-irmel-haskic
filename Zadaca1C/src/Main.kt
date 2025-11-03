@@ -2,13 +2,25 @@ import java.util.Locale
 import model.*
 import service.*
 
+fun topNPerCategory(lista: List<Aplikacija>, n: Int): Map<String, List<Aplikacija>> {
+    return lista
+        .groupBy { it.kategorija }
+        .mapValues { (_, apps) ->
+            apps.sortedWith(
+                compareByDescending<Aplikacija> { it.prosjecnaOcjena }
+                    .thenByDescending { it.brojPreuzimanja }
+                    .thenBy { it.velicina }
+            ).take(n)
+        }
+}
+
 fun main() {
     val aplikacije: List<Aplikacija> = listOf(
         Aplikacija("TikTok", "Zabava", 1_000_000_000, 4.9, 800.0),
         Aplikacija("Instagram", "Zabava", 20_000_000_000, 4.6, 712.0),
         Aplikacija("Piazza", "Edukacija", 500_000, 3.8, 100.0),
-        Aplikacija("Fantasy Premier League", "Igre", 200_000_000, 4.8, 500.0),
-        Aplikacija("PUBG", "Igre", 1_000_000_000, 4.7, 2000.0),
+        Aplikacija("Fantasy Premier League", "Igre", 1_000_000_000, 4.8, 500.0),
+        Aplikacija("PUBG", "Igre", 1_000_000_000, 4.8, 2000.0),
         Aplikacija("Duolingo", "Edukacija", 400_000_000, 4.3, 300.0),
         Aplikacija("Spotify", "Zabava", 600_000_000, 4.8, 200.0),
         Aplikacija("Viber", "Zabava", 1_000_000, 3.3, 500.0),
@@ -28,7 +40,11 @@ fun main() {
     println("\n=== Test 3: grupisi ===")
     val grupisane = grupisi(aplikacije)
     println(grupisane)
-    assertEquals(mapOf("Zabava" to 4, "Edukacija" to 2, "Igre" to 3, "Drzava" to 1), grupisane, "Grupisanje po kategoriji")
+    assertEquals(
+        mapOf("Zabava" to 4, "Edukacija" to 2, "Igre" to 3, "Drzava" to 1),
+        grupisane,
+        "Grupisanje po kategoriji"
+    )
 
     println("\n=== Test 4: grupisiPoKategoriji ===")
     val grupisaneLambda = grupisiPoKategoriji(aplikacije)
@@ -63,6 +79,9 @@ fun main() {
 
     println("\n=== Test 10: ispis developera ===")
     println(d1)
+
+    var mapa = topNPerCategory(aplikacije, 3)
+    println(mapa)
 }
 
 fun assertEquals(expected: Any?, actual: Any?, testName: String) {
